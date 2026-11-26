@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { SlidersHorizontal, X, ChevronDown } from 'lucide-react';
+import { SlidersHorizontal, X, ChevronDown, Zap, Star } from 'lucide-react';
 import api from '../utils/api';
 import ProductCard from '../components/ProductCard';
 import { ProductSkeleton } from '../components/Loaders';
@@ -28,6 +28,9 @@ export default function Products() {
   const page = parseInt(searchParams.get('page') || '1');
   const minPrice = searchParams.get('minPrice') || '';
   const maxPrice = searchParams.get('maxPrice') || '';
+  const luxeExpress = searchParams.get('luxeExpress') || '';
+  const minRating = searchParams.get('minRating') || '';
+  const inStock = searchParams.get('inStock') || '';
 
   const fetchProducts = useCallback(async () => {
     setLoading(true);
@@ -39,6 +42,9 @@ export default function Products() {
       if (page > 1) params.set('page', page);
       if (minPrice) params.set('minPrice', minPrice);
       if (maxPrice) params.set('maxPrice', maxPrice);
+      if (luxeExpress) params.set('luxeExpress', luxeExpress);
+      if (minRating) params.set('minRating', minRating);
+      if (inStock) params.set('inStock', inStock);
       params.set('limit', '12');
 
       const { data } = await api.get(`/products?${params}`);
@@ -50,7 +56,7 @@ export default function Products() {
     } finally {
       setLoading(false);
     }
-  }, [category, search, sort, page, minPrice, maxPrice]);
+  }, [category, search, sort, page, minPrice, maxPrice, luxeExpress, minRating, inStock]);
 
   useEffect(() => { fetchProducts(); }, [fetchProducts]);
 
@@ -62,39 +68,70 @@ export default function Products() {
   };
 
   return (
-    <div className="min-h-screen pt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+    <div className="min-h-screen bg-slate-100/60 dark:bg-noir-950 text-slate-900 dark:text-noir-100 pt-28 sm:pt-36 pb-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
         {/* Header */}
-        <div className="mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-5 mb-8 border-b border-slate-200 dark:border-noir-800 gap-4">
           <div>
-            <h1 className="section-title">
-              {search ? `"${search}"` : category || 'All Products'}
+            <div className="flex items-center gap-2 mb-1 text-[11px] font-bold text-amber-700 dark:text-gold-400 uppercase tracking-wider">
+              <span>Catalog & Marketplace</span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-noir-50 flex items-center gap-2.5">
+              {search ? `Results for "${search}"` : category || 'All Products'}
+              <span className="text-xs font-bold px-2.5 py-0.5 bg-amber-50 dark:bg-gold-500/15 border border-amber-300 dark:border-gold-500/30 text-amber-800 dark:text-gold-300 rounded-full">
+                {total} products
+              </span>
             </h1>
-            <p className="text-noir-500 text-sm mt-1 font-mono">{total} products found</p>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-noir-400 mt-1 font-medium">
+              Verified luxury items, high-precision electronics, and artisanal goods.
+            </p>
           </div>
+
           <div className="flex items-center gap-3 flex-wrap">
-            <button onClick={() => setFiltersOpen(!filtersOpen)} className="flex items-center gap-2 btn-secondary text-sm py-2">
+            <button
+              onClick={() => setFiltersOpen(!filtersOpen)}
+              className="md:hidden flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-noir-700 bg-white dark:bg-noir-900 text-slate-700 dark:text-noir-200 hover:text-slate-900 dark:hover:text-white text-xs font-bold shadow-xs transition-colors"
+            >
               <SlidersHorizontal size={14} /> Filters
             </button>
-            <select
-              value={sort}
-              onChange={(e) => setParam('sort', e.target.value)}
-              className="bg-noir-900 border border-noir-700 text-sm text-noir-300 px-3 py-2 outline-none focus:border-gold-500 flex-1 sm:flex-none min-w-0"
-            >
-              {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </select>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-slate-500 dark:text-noir-400 hidden sm:inline">Sort by:</span>
+              <select
+                value={sort}
+                onChange={(e) => setParam('sort', e.target.value)}
+                className="bg-white dark:bg-noir-900 border border-slate-300 dark:border-noir-700 rounded-lg text-xs font-bold text-slate-800 dark:text-noir-200 px-3 py-2 outline-none focus:border-amber-500 shadow-xs cursor-pointer"
+              >
+                {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </div>
           </div>
         </div>
 
         <div className="flex gap-8">
           {/* Sidebar Filters */}
           <aside className={`${filtersOpen ? 'block' : 'hidden'} md:block w-full md:w-56 flex-shrink-0`}>
-            <div className="card p-5 sticky top-24 space-y-6">
+            <div className="bg-white dark:bg-noir-900 border border-slate-200 dark:border-noir-800 rounded-2xl p-5 sticky top-32 sm:top-36 space-y-6 shadow-sm">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-mono uppercase tracking-widest text-noir-400">Filters</h3>
-                {(category || minPrice || maxPrice) && (
-                  <button onClick={() => setSearchParams(new URLSearchParams())} className="text-xs text-gold-500 hover:text-gold-400">Clear all</button>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-noir-400">Filters</h3>
+                {(category || minPrice || maxPrice || luxeExpress || minRating || inStock) && (
+                  <button onClick={() => setSearchParams(new URLSearchParams())} className="text-xs text-amber-600 dark:text-gold-500 hover:text-amber-700 font-bold">Clear all</button>
                 )}
+              </div>
+
+              {/* Delivery Speed (Amazon Prime / Luxe Express) */}
+              <div>
+                <h4 className="text-xs font-mono tracking-widest uppercase text-noir-500 mb-2.5">Delivery Speed</h4>
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-mono text-noir-300 hover:text-gold-400">
+                  <input
+                    type="checkbox"
+                    checked={luxeExpress === 'true'}
+                    onChange={(e) => setParam('luxeExpress', e.target.checked ? 'true' : '')}
+                    className="accent-gold-500"
+                  />
+                  <span className="flex items-center gap-1 font-bold text-gold-400">
+                    <Zap size={13} className="fill-gold-400" /> LUXE Express
+                  </span>
+                </label>
               </div>
 
               {/* Category */}
@@ -105,12 +142,50 @@ export default function Products() {
                     <button
                       key={cat}
                       onClick={() => setParam('category', cat === category ? '' : cat)}
-                      className={`w-full text-left px-3 py-2 text-sm transition-colors ${cat === category ? 'bg-gold-500/10 text-gold-400 border-l-2 border-gold-500' : 'text-noir-400 hover:text-gold-400'}`}
+                      className={`w-full text-left px-3 py-2 text-sm transition-colors ${cat === category ? 'bg-gold-500/10 text-gold-400 border-l-2 border-gold-500 font-semibold' : 'text-noir-400 hover:text-gold-400'}`}
                     >
                       {cat}
                     </button>
                   ))}
                 </div>
+              </div>
+
+              {/* Customer Rating Filter */}
+              <div>
+                <h4 className="text-xs font-mono tracking-widest uppercase text-noir-500 mb-2.5">Customer Reviews</h4>
+                <div className="space-y-1">
+                  {['4', '3'].map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setParam('minRating', minRating === r ? '' : r)}
+                      className={`flex items-center gap-1.5 text-xs font-mono py-1.5 px-2 rounded w-full transition-colors ${
+                        minRating === r ? 'bg-gold-500/15 text-gold-400 font-bold' : 'text-noir-400 hover:text-gold-300'
+                      }`}
+                    >
+                      <div className="flex gap-0.5 text-gold-400">
+                        {Array.from({ length: Number(r) }).map((_, i) => (
+                          <Star key={i} size={11} className="fill-gold-400 text-gold-400" />
+                        ))}
+                      </div>
+                      <span>& Up</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Availability Filter */}
+              <div>
+                <h4 className="text-xs font-mono tracking-widest uppercase text-noir-500 mb-2.5">Availability</h4>
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-mono text-noir-300 hover:text-gold-400">
+                  <input
+                    type="checkbox"
+                    checked={inStock === 'true'}
+                    onChange={(e) => setParam('inStock', e.target.checked ? 'true' : '')}
+                    className="accent-gold-500"
+                  />
+                  <span>In Stock Only</span>
+                </label>
               </div>
 
               {/* Price Range */}
@@ -129,12 +204,15 @@ export default function Products() {
           {/* Product Grid */}
           <div className="flex-1 min-w-0">
             {/* Active Filters */}
-            {(category || search || minPrice || maxPrice) && (
+            {(category || search || minPrice || maxPrice || luxeExpress || minRating || inStock) && (
               <div className="flex flex-wrap gap-2 mb-6">
                 {category && <FilterChip label={category} onRemove={() => setParam('category', '')} />}
                 {search && <FilterChip label={`Search: ${search}`} onRemove={() => setParam('search', '')} />}
-                {minPrice && <FilterChip label={`Min: $${minPrice}`} onRemove={() => setParam('minPrice', '')} />}
-                {maxPrice && <FilterChip label={`Max: $${maxPrice}`} onRemove={() => setParam('maxPrice', '')} />}
+                {luxeExpress && <FilterChip label="⚡ LUXE Express" onRemove={() => setParam('luxeExpress', '')} />}
+                {minRating && <FilterChip label={`★ ${minRating} & Up`} onRemove={() => setParam('minRating', '')} />}
+                {inStock && <FilterChip label="In Stock Only" onRemove={() => setParam('inStock', '')} />}
+                {minPrice && <FilterChip label={`Min: ₹${minPrice}`} onRemove={() => setParam('minPrice', '')} />}
+                {maxPrice && <FilterChip label={`Max: ₹${maxPrice}`} onRemove={() => setParam('maxPrice', '')} />}
               </div>
             )}
 

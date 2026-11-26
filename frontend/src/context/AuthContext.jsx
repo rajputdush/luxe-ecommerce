@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState } from 'react';
 import api from '../utils/api';
 
 const AuthContext = createContext(null);
@@ -18,12 +18,17 @@ export const AuthProvider = ({ children }) => {
     return data.user;
   };
 
-  const register = async (name, email, password) => {
-    const { data } = await api.post('/auth/register', { name, email, password });
+  const register = async (name, email, password, role = 'CUSTOMER') => {
+    const { data } = await api.post('/auth/register', { name, email, password, role });
     localStorage.setItem('token', data.token);
     localStorage.setItem('user', JSON.stringify(data.user));
     setUser(data.user);
     return data.user;
+  };
+
+  const updateUser = (updatedUser) => {
+    localStorage.setItem('user', JSON.stringify(updatedUser));
+    setUser(updatedUser);
   };
 
   const logout = () => {
@@ -32,8 +37,25 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  const role = user?.role?.toUpperCase();
+  const isAdmin = role === 'ADMIN';
+  const isSeller = role === 'SELLER';
+  const isCourier = role === 'COURIER';
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, isAdmin: user?.role === 'admin' }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        register,
+        updateUser,
+        logout,
+        isAdmin,
+        isSeller,
+        isCourier,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

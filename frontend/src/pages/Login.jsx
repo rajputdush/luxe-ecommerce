@@ -18,9 +18,17 @@ export default function Login() {
     e.preventDefault();
     setLoading(true);
     try {
-      await login(email, password);
+      const loggedUser = await login(email, password);
       toast.success('Welcome back!');
-      navigate(redirect);
+      if (redirect && redirect !== '/') {
+        navigate(redirect);
+      } else if (loggedUser?.role === 'ADMIN') {
+        navigate('/admin');
+      } else if (loggedUser?.role === 'SELLER') {
+        navigate('/seller');
+      } else {
+        navigate('/');
+      }
     } catch (err) {
       toast.error(err.response?.data?.message || 'Invalid credentials');
     } finally {
@@ -120,10 +128,52 @@ export default function Login() {
             </p>
           </div>
 
-          {/* Demo credentials */}
+          {/* Demo credentials with 1-click autofill */}
           <div className="mt-6 p-4 bg-noir-900 border border-noir-800">
-            <p className="text-xs font-mono text-noir-500 mb-2 uppercase tracking-widest">Demo Admin</p>
-            <p className="text-xs text-noir-600 font-mono">Register with any email, then set role to 'admin' in MongoDB</p>
+            <p className="text-xs font-mono text-noir-400 mb-2 uppercase tracking-widest flex items-center justify-between">
+              <span>Demo Accounts</span>
+              <span className="text-[10px] text-gold-500">1-Click Fill</span>
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setEmail('admin@luxe.com');
+                  setPassword('admin123');
+                }}
+                className="px-2 py-2 bg-noir-800/80 hover:bg-gold-500/20 border border-noir-700 hover:border-gold-500/50 text-left transition-colors group"
+              >
+                <div className="text-xs font-bold text-gold-400 font-mono">Admin</div>
+                <div className="text-[10px] text-noir-400 font-mono truncate">admin@luxe.com</div>
+                <div className="text-[9px] text-noir-500 font-mono">admin123</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setEmail('apex@sellers.luxe.com');
+                  setPassword('password123');
+                }}
+                className="px-2 py-2 bg-noir-800/80 hover:bg-amber-500/20 border border-noir-700 hover:border-amber-500/50 text-left transition-colors group"
+              >
+                <div className="text-xs font-bold text-amber-400 font-mono">Seller</div>
+                <div className="text-[10px] text-noir-400 font-mono truncate">apex@sellers...</div>
+                <div className="text-[9px] text-noir-500 font-mono">password123</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setEmail('alex@example.com');
+                  setPassword('password123');
+                }}
+                className="px-2 py-2 bg-noir-800/80 hover:bg-noir-700 border border-noir-700 hover:border-noir-500 text-left transition-colors group"
+              >
+                <div className="text-xs font-bold text-noir-200 font-mono">Customer</div>
+                <div className="text-[10px] text-noir-400 font-mono truncate">alex@example...</div>
+                <div className="text-[9px] text-noir-500 font-mono">password123</div>
+              </button>
+            </div>
           </div>
         </div>
       </div>

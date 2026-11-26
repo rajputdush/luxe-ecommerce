@@ -2,44 +2,124 @@
 @tailwind components;
 @tailwind utilities;
 
+:root,
+html.light,
+body.light {
+  /* ======================================================== */
+  /* LIGHT THEME (Flipkart & Amazon E-Commerce Clean Look)    */
+  /* ======================================================== */
+  /* Base Surfaces & Backgrounds */
+  --color-noir-950-rgb: 241 243 246; /* #f1f3f6 - Flipkart canvas background */
+  --color-noir-900-rgb: 255 255 255; /* #ffffff - Pure crisp white card */
+  --color-noir-850-rgb: 248 250 252; /* #f8fafc - Soft off-white sub-cards / inputs */
+
+  /* Borders & Dividers */
+  --color-noir-800-rgb: 226 232 240; /* #e2e8f0 - Crisp clean borders */
+  --color-noir-700-rgb: 203 213 225; /* #cbd5e1 - Medium borders */
+  --color-noir-600-rgb: 148 163 184; /* #94a3b8 - Secondary borders */
+  --color-noir-500-rgb: 100 116 139; /* #64748b - Muted icons */
+
+  /* High-Contrast Typography */
+  --color-noir-400-rgb: 71 85 105;   /* #475569 - Secondary text (slate-600) */
+  --color-noir-300-rgb: 51 65 85;    /* #334155 - Slate-700 text */
+  --color-noir-200-rgb: 30 41 59;    /* #1e293b - Slate-800 text */
+  --color-noir-100-rgb: 15 23 42;    /* #0f172a - Headings & product titles */
+  --color-noir-50-rgb: 2 6 23;       /* #020617 - Deepest black typography */
+
+  /* Amazon & Flipkart High-Impact Orange / Amber Accents */
+  --color-gold-300-rgb: 254 215 170; /* #fed7aa */
+  --color-gold-400-rgb: 249 115 22;  /* #f97316 - Warm Amazon orange */
+  --color-gold-500-rgb: 234 88 12;   /* #ea580c - High-visibility Flipkart/Amazon CTA */
+  --color-gold-600-rgb: 194 65 12;   /* #c2410c - Hover active */
+
+  --app-bg: #f1f3f6;
+  --app-text: #0f172a;
+}
+
+html.dark,
+:root.dark,
+body.dark {
+  /* ======================================================== */
+  /* DARK THEME (Noir Luxury Heritage)                        */
+  /* ======================================================== */
+  --color-noir-950-rgb: 13 13 10;    /* #0d0d0a */
+  --color-noir-900-rgb: 26 26 21;    /* #1a1a15 */
+  --color-noir-850-rgb: 34 34 28;    /* #22221c */
+  --color-noir-800-rgb: 44 44 37;    /* #2c2c25 */
+  --color-noir-700-rgb: 69 69 60;    /* #45453c */
+  --color-noir-600-rgb: 87 87 74;    /* #57574a */
+  --color-noir-500-rgb: 110 110 90;  /* #6e6e5a */
+  --color-noir-400-rgb: 136 136 116; /* #888874 */
+  --color-noir-300-rgb: 176 176 158; /* #b0b09e */
+  --color-noir-200-rgb: 208 208 196; /* #d0d0c4 */
+  --color-noir-100-rgb: 232 232 224; /* #e8e8e0 */
+  --color-noir-50-rgb: 245 245 240;  /* #f5f5f0 */
+
+  --color-gold-300-rgb: 245 217 140; /* #f5d98c */
+  --color-gold-400-rgb: 240 200 66;  /* #f0c842 */
+  --color-gold-500-rgb: 212 160 23;  /* #d4a017 */
+  --color-gold-600-rgb: 184 134 11;  /* #b8860b */
+
+  --app-bg: #0d0d0a;
+  --app-text: #e8e8e0;
+}
+
 @layer base {
   * { box-sizing: border-box; }
   body {
-    font-family: 'DM Sans', sans-serif;
-    background-color: #0d0d0a;
-    color: #e8e8e0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--app-bg);
+    color: var(--app-text);
     -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  html.dark,
+  html.dark body {
+    background-color: #0d0d0a !important;
+    color: #e8e8e0 !important;
+  }
+  html.light,
+  html.light body {
+    background-color: #f1f3f6 !important;
+    color: #0f172a !important;
   }
   ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: #1a1a15; }
-  ::-webkit-scrollbar-thumb { background: #45453c; border-radius: 3px; }
+  ::-webkit-scrollbar-track { background: var(--app-bg); }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--color-noir-700-rgb));
+    border-radius: 3px;
+  }
 }
 
 @layer components {
   .btn-primary {
-    @apply bg-gold-500 hover:bg-gold-600 text-noir-950 font-semibold px-6 py-3 transition-all duration-200 font-body tracking-wide;
+    @apply bg-gold-500 hover:bg-gold-600 text-white font-semibold px-6 py-3 transition-all duration-200 font-body tracking-wide shadow-sm rounded active:scale-[0.99];
+  }
+  .dark .btn-primary {
+    @apply bg-gold-500 hover:bg-gold-600 text-noir-950 font-semibold;
   }
   .btn-secondary {
-    @apply border border-noir-600 hover:border-gold-500 hover:text-gold-400 text-noir-300 px-6 py-3 transition-all duration-200 font-body;
+    @apply border border-noir-800 hover:border-gold-500 hover:text-gold-500 text-noir-300 bg-noir-900 px-6 py-3 transition-all duration-200 font-body rounded;
   }
   .card {
-    @apply bg-noir-900 border border-noir-800 hover:border-noir-700 transition-all duration-300;
+    @apply bg-noir-900 border border-noir-800 shadow-sm hover:shadow-md transition-all duration-300 rounded-lg;
   }
   .input-field {
-    @apply bg-noir-900 border border-noir-700 focus:border-gold-500 text-noir-100 px-4 py-3 outline-none transition-colors duration-200 w-full font-body;
+    @apply bg-noir-900 border border-noir-700 focus:border-gold-500 text-noir-100 px-4 py-3 outline-none transition-colors duration-200 w-full font-body rounded;
   }
   .section-title {
-    @apply font-display text-3xl md:text-4xl text-noir-50 tracking-tight;
+    @apply font-display text-3xl md:text-4xl text-noir-50 tracking-tight font-bold;
   }
 }
 
 .shimmer-bg {
-  background: linear-gradient(90deg, #2c2c25 25%, #3a3a30 50%, #2c2c25 75%);
+  background: linear-gradient(90deg, rgba(var(--color-noir-800-rgb), 0.6) 25%, rgba(var(--color-noir-700-rgb), 0.8) 50%, rgba(var(--color-noir-800-rgb), 0.6) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
 
-.grain-overlay::before {
+/* Only enable atmospheric grain overlay in dark mode */
+html.dark .grain-overlay::before {
   content: '';
   position: fixed;
   inset: 0;
@@ -47,4 +127,55 @@
   pointer-events: none;
   z-index: 9999;
   opacity: 0.4;
+}
+
+/* ======================================================== */
+/* ENTERPRISE PRINT MEDIA RULES (Single Page Tax Invoice)    */
+/* ======================================================== */
+@media print {
+  html, body {
+    background: #ffffff !important;
+    color: #18181b !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Completely hide all screen chrome during print */
+  nav,
+  footer,
+  aside,
+  .grain-overlay,
+  .grain-overlay::before,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  /* When printing an invoice portal, eliminate root page container */
+  body:has(#tax-invoice-portal) #root {
+    display: none !important;
+  }
+
+  #tax-invoice-portal {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  #tax-invoice-portal .fixed {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
 }

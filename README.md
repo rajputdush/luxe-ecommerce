@@ -1,34 +1,55 @@
-# LUXE — MERN Stack E-Commerce
+# LUXE — Multi-Seller E-Commerce Marketplace & Logistics Platform
 
-A full-stack e-commerce application built with MongoDB, Express, React (Vite), and Node.js, styled with Tailwind CSS.
+A full-stack e-commerce marketplace built with **PostgreSQL (Docker)**, **Prisma ORM**, **Express (Node.js)**, and **React (Vite)**, styled with Tailwind CSS.
+
+---
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 - Node.js 18+
-- MongoDB (local or Atlas)
+- Docker & Docker Compose
 
 ---
 
-### 1. Backend Setup
+### 1. Database (Docker PostgreSQL)
+
+Start the PostgreSQL 17 container:
+```bash
+docker compose up -d postgres
+```
+*Port mapping: `5433:5432` (avoids host conflicts with default 5432).*
+
+---
+
+### 2. Backend Setup
 
 ```bash
 cd backend
 npm install
 cp .env.example .env
-# Edit .env — set MONGODB_URI and JWT_SECRET
+
+# Generate Prisma Client and apply committed migrations
+npm run build
+npm run db:migrate
+
+# Seed demo sellers, products, variants, and admin accounts
+node prisma/seed.js
+# Local development only: this demo seed deletes existing users, orders, and catalog data.
+
+# Start backend dev server
 npm run dev
 # Server runs on http://localhost:5000
 ```
 
-**Seed demo products:**
-```bash
-curl -X POST http://localhost:5000/api/products/seed/demo
-```
+**Default Test Accounts:**
+- **Customer:** `alex@example.com` / `password123`
+- **Merchant / Seller:** `apex@sellers.luxe.com` / `password123`
+- **Platform Admin:** `admin@luxe.com` / `admin123`
 
 ---
 
-### 2. Frontend Setup
+### 3. Frontend Setup
 
 ```bash
 cd frontend
@@ -39,147 +60,77 @@ npm run dev
 
 ---
 
-## 📁 Project Structure
+## 🚀 Deployment (Netlify + Railway)
 
-```
-ecommerce/
-├── backend/
-│   ├── server.js              # Express entry point
-│   ├── .env.example           # Environment variables template
-│   ├── models/
-│   │   ├── User.js            # User model (bcrypt + JWT)
-│   │   ├── Product.js         # Product model with reviews
-│   │   └── Order.js           # Order model
-│   ├── middleware/
-│   │   └── auth.js            # JWT protect + adminOnly
-│   └── routes/
-│       ├── auth.js            # register / login / profile
-│       ├── products.js        # CRUD + reviews + seed
-│       ├── orders.js          # place & track orders
-│       └── cart.js            # server-side cart
-│
-└── frontend/
-    ├── vite.config.js         # Vite + proxy config
-    ├── tailwind.config.js     # Custom noir/gold theme
-    └── src/
-        ├── App.jsx            # Routes + layouts
-        ├── main.jsx           # Entry point
-        ├── index.css          # Tailwind + global styles
-        ├── utils/
-        │   └── api.js         # Axios instance + interceptors
-        ├── context/
-        │   ├── AuthContext.jsx
-        │   └── CartContext.jsx
-        ├── components/
-        │   ├── Navbar.jsx
-        │   ├── Footer.jsx
-        │   ├── ProductCard.jsx
-        │   └── Loaders.jsx
-        └── pages/
-            ├── Home.jsx
-            ├── Products.jsx
-            ├── ProductDetail.jsx
-            ├── Cart.jsx
-            ├── Checkout.jsx
-            ├── Login.jsx
-            ├── Register.jsx
-            ├── Orders.jsx
-            ├── OrderDetail.jsx
-            ├── Profile.jsx
-            ├── Admin.jsx
-            └── NotFound.jsx
-```
+### Railway backend
+
+Create a Railway PostgreSQL service and a Node service rooted at `backend/`. Configure the Node service with build command `npm run build`, pre-deploy command `npm run db:migrate`, and start command `npm start`. The build generates Prisma Client; the pre-deploy command applies committed migrations.
+
+Set these Railway service variables:
+
+- `DATABASE_URL`: reference the Railway PostgreSQL service's private connection URL.
+- `JWT_SECRET`: a long, random secret.
+- `CLIENT_URL`: the exact deployed Netlify origin (for example, `https://your-site.netlify.app`).
+- `NODE_ENV`: `production`.
+- `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`: set these only on the backend service. The Cloudinary API secret must never be exposed to Netlify or frontend code.
+
+Railway supplies `PORT`; the Express server listens on it. Keep the PostgreSQL connection URL private and do not use the local URL in `backend/.env.example` for production.
+
+### Netlify frontend
+
+Connect the repository and use the checked-in root `netlify.toml` settings: base directory `frontend`, build command `npm run build`, and publish directory `dist`. Set `RAILWAY_BACKEND_URL` to the Railway backend's public origin (for example, `https://your-api.up.railway.app`, without a trailing slash). The build writes Netlify proxy rewrites for `/api/*` and `/uploads/*`, followed by the SPA fallback.
+
+Product image uploads are sent by the backend to Cloudinary, and the backend saves the returned HTTPS URLs in PostgreSQL. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` only on the Railway backend service. Never put Cloudinary credentials in Netlify variables or frontend code. New product images live in Cloudinary and survive backend redeploys. The `/uploads/*` proxy remains for legacy relative image URLs; those files still require durable backend storage until the legacy URLs are migrated to Cloudinary.
+
+The migration under `backend/prisma/migrations/` is the initial schema migration. Apply future schema changes by creating and committing additional Prisma migrations; Railway runs `prisma migrate deploy` before starting each deployment.
 
 ---
 
-## ✨ Features
+## 🚚 Comprehensive Delivery & Logistics System
 
 | Feature | Details |
 |---|---|
-| **Authentication** | JWT register/login, protected routes, admin role |
-| **Products** | CRUD, search, filter by category/price/brand, sort, pagination |
-| **Reviews** | Star ratings, one review per user, live rating recalculation |
-| **Cart** | localStorage persistence, quantity control, price summary |
-| **Checkout** | 3-step wizard: Shipping → Payment → Review → Confirm |
-| **Orders** | Place orders, stock validation, status tracking with progress bar |
-| **Admin Panel** | Product CRUD modal, order status management, revenue stats |
-| **Design** | Dark luxury aesthetic — noir palette, gold accents, Playfair Display |
+| **Full Lifecycle Tracking** | `CONFIRMED` $\rightarrow$ `PICKED_UP` $\rightarrow$ `SHIPPED` $\rightarrow$ `OUT_FOR_DELIVERY` $\rightarrow$ `DELIVERED`. |
+| **Courier Partner ("Who")** | Multi-carrier selection (FedEx Express Prime, BlueDart Express, DHL Express, Amazon Logistics, Delhivery, UPS, Custom Carrier). |
+| **Tracking Number / AWB** | Unique tracking codes per order with one-click clipboard copying. |
+| **Delivery Agent Contact** | Name and contact number of the assigned delivery agent with click-to-call (`tel:`) support. |
+| **Live Shipment Events** | Chronological event logs with timestamps, milestone status, locations, and fulfillment notes. |
+| **Earliest Cancellation** | Customers can cancel immediately before dispatch with automated inventory restock and instant refund. In-transit orders generate recall requests with merchant review. |
+| **Seller & Admin Modals** | Direct logistics management modal to update status, courier, tracking number, and delivery agent contact. |
 
 ---
 
-## 🔑 Environment Variables
+## 📁 Project Structure
 
-```env
-PORT=5000
-MONGODB_URI=mongodb://localhost:27017/ecommerce
-JWT_SECRET=your_super_secret_key_here
-NODE_ENV=development
 ```
-
----
-
-## 🛠 Tech Stack
-
-- **Backend:** Node.js, Express, MongoDB, Mongoose, JWT, bcryptjs
-- **Frontend:** React 18, Vite, React Router v6, Axios, Tailwind CSS
-- **UI:** Lucide React icons, React Hot Toast, Custom animations
-
----
-
-## 📝 API Endpoints
-
-### Auth
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Register user |
-| POST | `/api/auth/login` | Login |
-| GET | `/api/auth/me` | Get current user |
-| PUT | `/api/auth/profile` | Update profile |
-
-### Products
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/products` | List with filters |
-| GET | `/api/products/:id` | Get single product |
-| POST | `/api/products` | Create (admin) |
-| PUT | `/api/products/:id` | Update (admin) |
-| DELETE | `/api/products/:id` | Delete (admin) |
-| POST | `/api/products/:id/reviews` | Add review |
-| POST | `/api/products/seed/demo` | Seed 12 demo products |
-
-### Orders
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/orders` | Place order |
-| GET | `/api/orders/my` | My orders |
-| GET | `/api/orders/:id` | Order detail |
-| GET | `/api/orders` | All orders (admin) |
-| PUT | `/api/orders/:id/status` | Update status (admin) |
-
-### Cart
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/cart` | Get cart |
-| POST | `/api/cart/add` | Add item |
-| PUT | `/api/cart/update` | Update quantity |
-| DELETE | `/api/cart/clear` | Clear cart |
-
----
-
-## 🔐 Admin Access
-
-1. Register a new account
-2. In MongoDB, update the user's `role` field to `"admin"`
-3. Log in — you'll see "Admin Panel" in the user menu
-
----
-
-## 📦 Production Build
-
-```bash
-# Frontend
-cd frontend && npm run build
-
-# Serve frontend from backend (add to server.js):
-# app.use(express.static('frontend/dist'))
+luxe-ecommerce/
+├── docker-compose.yml         # PostgreSQL 17 container configuration
+├── backend/
+│   ├── server.js              # Express entry point
+│   ├── prisma.js              # Initialized PrismaClient instance
+│   ├── prisma/
+│   │   ├── schema.prisma      # Multi-seller schema with tracking & cancellation enums
+│   │   └── seed.js            # Seeder for merchants, products, variants, and users
+│   ├── middleware/
+│   │   └── auth.js            # JWT verification & RBAC (adminOnly, sellerOrAdmin)
+│   └── routes/
+│       ├── auth.js            # Authentication & profile endpoints
+│       ├── products.js        # Catalog, multi-seller filters, and variant inventory
+│       ├── orders.js          # Atomic checkout, fulfillment updates, cancellation resolution
+│       └── merchants.js       # Seller profiles, onboarding, and dashboard metrics
+│
+└── frontend/
+    ├── vite.config.js         # Vite dev proxy configuration
+    ├── tailwind.config.js     # Custom noir/gold theme
+    └── src/
+        ├── utils/api.js       # Axios client with 401 interceptor fix
+        ├── context/
+        │   ├── AuthContext.jsx # RBAC state and session management
+        │   └── CartContext.jsx # Client shopping cart persistence
+        ├── pages/
+        │   ├── Orders.jsx      # Order history with live courier and tracking badges
+        │   ├── OrderDetail.jsx # Interactive 5-step delivery tracker, agent card, cancel modal
+        │   ├── Seller.jsx      # Seller portal with logistics management & cancellation approvals
+        │   ├── Admin.jsx       # Admin console with global logistics manager & urgent cancellation alerts
+        │   └── ...
 ```

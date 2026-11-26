@@ -15,7 +15,7 @@ const categories = [
 ];
 
 const features = [
-  { icon: Truck, title: 'Free Shipping', desc: 'On orders over $100' },
+  { icon: Truck, title: 'Free Shipping', desc: 'On orders over ₹100' },
   { icon: Shield, title: 'Secure Payment', desc: '256-bit SSL encryption' },
   { icon: RotateCcw, title: 'Easy Returns', desc: '30-day return policy' },
   { icon: Zap, title: 'Fast Delivery', desc: '2-5 business days' },

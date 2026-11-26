@@ -12,23 +12,55 @@ export const CartProvider = ({ children }) => {
     localStorage.setItem('cart', JSON.stringify(items));
   }, [items]);
 
-  const addToCart = (product, quantity = 1) => {
+  const addToCart = (product, quantity = 1, variant = null, selectedOffer = null) => {
     setItems((prev) => {
-      const existing = prev.find((i) => i._id === product._id);
+      const pId = product._id || product.id;
+      const vId = variant?._id || variant?.id || null;
+      const oId = selectedOffer?.id || null;
+
+      const cartItemId = oId 
+        ? `${pId}-${vId || 'default'}-${oId}` 
+        : (vId ? `${pId}-${vId}` : pId);
+
+      const itemPrice = selectedOffer ? Number(selectedOffer.basePrice) : (variant ? Number(variant.price) : Number(product.price));
+      const sellerName = selectedOffer?.sellerName || product.merchant?.businessName || 'LUXE Official';
+      const fulfillmentType = selectedOffer?.fulfillmentType || (selectedOffer?.isBuyBoxWinner ? 'WAREHOUSE' : 'DIRECT');
+
+      const existing = prev.find((i) => (i.cartItemId || i._id) === cartItemId);
       if (existing) {
-        return prev.map((i) => i._id === product._id ? { ...i, quantity: i.quantity + quantity } : i);
+        return prev.map((i) =>
+          (i.cartItemId || i._id) === cartItemId ? { ...i, quantity: i.quantity + quantity } : i
+        );
       }
-      return [...prev, { ...product, quantity }];
+
+      return [
+        ...prev,
+        {
+          ...product,
+          _id: pId,
+          cartItemId,
+          productId: pId,
+          variantId: vId,
+          variantTitle: variant?.title || null,
+          sellerOfferId: oId,
+          sellerName,
+          fulfillmentType,
+          price: itemPrice,
+          quantity,
+        },
+      ];
     });
   };
 
-  const removeFromCart = (productId) => {
-    setItems((prev) => prev.filter((i) => i._id !== productId));
+  const removeFromCart = (cartItemId) => {
+    setItems((prev) => prev.filter((i) => (i.cartItemId || i._id) !== cartItemId));
   };
 
-  const updateQuantity = (productId, quantity) => {
-    if (quantity <= 0) return removeFromCart(productId);
-    setItems((prev) => prev.map((i) => i._id === productId ? { ...i, quantity } : i));
+  const updateQuantity = (cartItemId, quantity) => {
+    if (quantity <= 0) return removeFromCart(cartItemId);
+    setItems((prev) =>
+      prev.map((i) => ((i.cartItemId || i._id) === cartItemId ? { ...i, quantity } : i))
+    );
   };
 
   const clearCart = () => setItems([]);
